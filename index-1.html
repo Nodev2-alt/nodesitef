@@ -1,0 +1,1267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Node — Run a node. Earn $NODE.</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --cyan: #06b6d4;
+  --gold: #f5a623;
+  --bg: #000;
+  --surface: #0a0a0a;
+  --border: #1a1a1a;
+  --text: #fff;
+  --muted: #555;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Syne', sans-serif;
+  overflow-x: hidden;
+}
+
+/* CANVAS PARTICLES */
+#particles {
+  position: fixed;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  z-index: 0;
+  pointer-events: none;
+}
+
+/* NAV */
+nav {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20px 40px;
+  background: rgba(0,0,0,0.8);
+  backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--border);
+}
+
+.nav-logo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-decoration: none;
+}
+
+.nav-n {
+  width: 40px; height: 40px;
+  background: linear-gradient(135deg, var(--gold), #ffd700);
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Space Mono', monospace;
+  font-weight: 700;
+  font-size: 18px;
+  color: #000;
+  box-shadow: 0 0 20px rgba(245,166,35,0.4);
+  animation: pulse-gold 3s ease-in-out infinite;
+}
+
+@keyframes pulse-gold {
+  0%, 100% { box-shadow: 0 0 20px rgba(245,166,35,0.4); }
+  50% { box-shadow: 0 0 40px rgba(245,166,35,0.8), 0 0 60px rgba(6,182,212,0.3); }
+}
+
+.nav-name {
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: 2px;
+  color: var(--text);
+}
+
+.nav-links {
+  display: flex;
+  align-items: center;
+  gap: 32px;
+  list-style: none;
+}
+
+.nav-links a {
+  color: var(--muted);
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  transition: color 0.3s;
+}
+
+.nav-links a:hover { color: var(--cyan); }
+
+.nav-cta {
+  background: var(--cyan);
+  color: #000 !important;
+  padding: 10px 24px;
+  border-radius: 8px;
+  font-weight: 700 !important;
+  transition: all 0.3s !important;
+}
+
+.nav-cta:hover {
+  background: #fff !important;
+  color: #000 !important;
+  transform: translateY(-2px);
+}
+
+.hamburger {
+  display: none;
+  flex-direction: column;
+  gap: 5px;
+  cursor: pointer;
+  padding: 5px;
+}
+
+.hamburger span {
+  width: 24px;
+  height: 2px;
+  background: var(--text);
+  transition: all 0.3s;
+}
+
+.mobile-menu {
+  display: none;
+  position: fixed;
+  top: 80px;
+  left: 0; right: 0;
+  background: rgba(0,0,0,0.95);
+  backdrop-filter: blur(20px);
+  padding: 24px;
+  z-index: 99;
+  border-bottom: 1px solid var(--border);
+  flex-direction: column;
+  gap: 20px;
+}
+
+.mobile-menu a {
+  color: var(--muted);
+  text-decoration: none;
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.mobile-menu a:last-child { border-bottom: none; }
+.mobile-menu.open { display: flex; }
+
+/* SECTIONS */
+section { position: relative; z-index: 1; }
+
+/* HERO */
+.hero {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 120px 24px 80px;
+}
+
+.hero-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(6,182,212,0.1);
+  border: 1px solid rgba(6,182,212,0.3);
+  border-radius: 100px;
+  padding: 6px 16px;
+  font-size: 12px;
+  font-family: 'Space Mono', monospace;
+  color: var(--cyan);
+  letter-spacing: 1px;
+  margin-bottom: 32px;
+  animation: fadeInDown 0.8s ease forwards;
+}
+
+.hero-badge .dot {
+  width: 6px; height: 6px;
+  background: var(--cyan);
+  border-radius: 50%;
+  animation: blink 1.5s ease-in-out infinite;
+}
+
+@keyframes blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0; }
+}
+
+.hero-logo {
+  width: 120px; height: 120px;
+  margin: 0 auto 40px;
+  position: relative;
+  animation: fadeInDown 0.8s ease 0.1s both;
+}
+
+.hero-logo-inner {
+  width: 100%; height: 100%;
+  background: linear-gradient(135deg, var(--gold), #ffd700, #f5a623);
+  border-radius: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Space Mono', monospace;
+  font-size: 52px;
+  font-weight: 700;
+  color: #000;
+  box-shadow: 0 0 60px rgba(245,166,35,0.5), 0 0 120px rgba(245,166,35,0.2);
+  animation: hero-pulse 4s ease-in-out infinite;
+}
+
+@keyframes hero-pulse {
+  0%, 100% { 
+    box-shadow: 0 0 60px rgba(245,166,35,0.5), 0 0 120px rgba(245,166,35,0.2);
+    transform: scale(1);
+  }
+  50% { 
+    box-shadow: 0 0 80px rgba(245,166,35,0.8), 0 0 160px rgba(6,182,212,0.3);
+    transform: scale(1.02);
+  }
+}
+
+.hero-ring {
+  position: absolute;
+  border-radius: 50%;
+  border: 1px solid rgba(6,182,212,0.2);
+  animation: ring-expand 3s ease-out infinite;
+}
+
+.hero-ring:nth-child(1) { width: 160px; height: 160px; top: -20px; left: -20px; animation-delay: 0s; }
+.hero-ring:nth-child(2) { width: 200px; height: 200px; top: -40px; left: -40px; animation-delay: 1s; }
+.hero-ring:nth-child(3) { width: 240px; height: 240px; top: -60px; left: -60px; animation-delay: 2s; }
+
+@keyframes ring-expand {
+  0% { opacity: 0.5; transform: scale(0.8); }
+  100% { opacity: 0; transform: scale(1.2); }
+}
+
+.hero h1 {
+  font-size: clamp(40px, 8vw, 80px);
+  font-weight: 800;
+  line-height: 1.1;
+  margin-bottom: 20px;
+  animation: fadeInUp 0.8s ease 0.2s both;
+}
+
+.hero h1 .accent { color: var(--cyan); }
+.hero h1 .gold { color: var(--gold); }
+
+.hero-sub {
+  font-size: clamp(14px, 2vw, 18px);
+  color: var(--muted);
+  max-width: 480px;
+  margin: 0 auto 40px;
+  line-height: 1.7;
+  animation: fadeInUp 0.8s ease 0.3s both;
+}
+
+.hero-btns {
+  display: flex;
+  gap: 16px;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin-bottom: 64px;
+  animation: fadeInUp 0.8s ease 0.4s both;
+}
+
+.btn-primary {
+  background: var(--cyan);
+  color: #000;
+  padding: 14px 32px;
+  border-radius: 10px;
+  font-weight: 700;
+  font-size: 15px;
+  text-decoration: none;
+  transition: all 0.3s;
+  letter-spacing: 0.5px;
+}
+
+.btn-primary:hover {
+  background: #fff;
+  transform: translateY(-3px);
+  box-shadow: 0 20px 40px rgba(6,182,212,0.3);
+}
+
+.btn-secondary {
+  background: transparent;
+  color: var(--gold);
+  padding: 14px 32px;
+  border-radius: 10px;
+  font-weight: 700;
+  font-size: 15px;
+  text-decoration: none;
+  border: 1px solid var(--gold);
+  transition: all 0.3s;
+}
+
+.btn-secondary:hover {
+  background: var(--gold);
+  color: #000;
+  transform: translateY(-3px);
+}
+
+/* STATS BAR */
+.stats-bar {
+  display: flex;
+  gap: 0;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  overflow: hidden;
+  background: var(--surface);
+  animation: fadeInUp 0.8s ease 0.5s both;
+  width: 100%;
+  max-width: 600px;
+}
+
+.stat-item {
+  flex: 1;
+  padding: 20px 16px;
+  text-align: center;
+  border-right: 1px solid var(--border);
+}
+
+.stat-item:last-child { border-right: none; }
+
+.stat-val {
+  font-family: 'Space Mono', monospace;
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--cyan);
+  display: block;
+  margin-bottom: 4px;
+}
+
+.stat-lbl {
+  font-size: 11px;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+/* HOW IT WORKS */
+.how {
+  padding: 120px 24px;
+  max-width: 1100px;
+  margin: 0 auto;
+}
+
+.section-tag {
+  font-family: 'Space Mono', monospace;
+  font-size: 11px;
+  color: var(--cyan);
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  margin-bottom: 16px;
+  display: block;
+}
+
+.section-title {
+  font-size: clamp(28px, 4vw, 48px);
+  font-weight: 800;
+  margin-bottom: 64px;
+  line-height: 1.2;
+}
+
+.steps {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 24px;
+  margin-bottom: 80px;
+}
+
+.step {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 32px 24px;
+  position: relative;
+  transition: all 0.3s;
+  overflow: hidden;
+}
+
+.step::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, var(--cyan), var(--gold));
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+
+.step:hover { border-color: var(--cyan); transform: translateY(-4px); }
+.step:hover::before { opacity: 1; }
+
+.step-num {
+  font-family: 'Space Mono', monospace;
+  font-size: 11px;
+  color: var(--muted);
+  letter-spacing: 2px;
+  margin-bottom: 16px;
+}
+
+.step-icon {
+  font-size: 36px;
+  margin-bottom: 16px;
+  display: block;
+}
+
+.step h3 {
+  font-size: 18px;
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+
+.step p {
+  font-size: 14px;
+  color: var(--muted);
+  line-height: 1.6;
+}
+
+/* TIER TABLE */
+.tier-table {
+  width: 100%;
+  border-collapse: collapse;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  overflow: hidden;
+}
+
+.tier-table th {
+  background: var(--surface);
+  padding: 16px 20px;
+  text-align: left;
+  font-size: 11px;
+  color: var(--muted);
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  border-bottom: 1px solid var(--border);
+}
+
+.tier-table td {
+  padding: 20px;
+  border-bottom: 1px solid var(--border);
+  font-size: 14px;
+}
+
+.tier-table tr:last-child td { border-bottom: none; }
+
+.tier-table tr:hover td { background: rgba(255,255,255,0.02); }
+
+.tier-name {
+  font-weight: 700;
+  font-size: 15px;
+}
+
+.tier-price {
+  font-family: 'Space Mono', monospace;
+  color: var(--cyan);
+}
+
+.tier-mult {
+  font-family: 'Space Mono', monospace;
+  color: var(--gold);
+  font-weight: 700;
+}
+
+/* TOKENOMICS */
+.tokenomics {
+  padding: 120px 24px;
+  max-width: 1100px;
+  margin: 0 auto;
+}
+
+.token-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 48px;
+  align-items: center;
+}
+
+.token-chart-wrap {
+  position: relative;
+}
+
+canvas#tokenChart {
+  width: 100% !important;
+  max-width: 400px;
+  display: block;
+  margin: 0 auto;
+}
+
+.token-legend {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 16px 20px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  transition: all 0.3s;
+}
+
+.legend-item:hover {
+  border-color: var(--cyan);
+  transform: translateX(4px);
+}
+
+.legend-dot {
+  width: 12px; height: 12px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.legend-name {
+  flex: 1;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.legend-pct {
+  font-family: 'Space Mono', monospace;
+  font-size: 14px;
+  color: var(--cyan);
+}
+
+.legend-amt {
+  font-family: 'Space Mono', monospace;
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.supply-badge {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 20px 24px;
+  margin-bottom: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.supply-label { font-size: 13px; color: var(--muted); }
+.supply-val {
+  font-family: 'Space Mono', monospace;
+  font-size: 18px;
+  color: var(--gold);
+  font-weight: 700;
+}
+
+/* ROADMAP */
+.roadmap {
+  padding: 120px 24px;
+  max-width: 700px;
+  margin: 0 auto;
+}
+
+.timeline {
+  position: relative;
+  padding-left: 32px;
+}
+
+.timeline::before {
+  content: '';
+  position: absolute;
+  left: 0; top: 0; bottom: 0;
+  width: 1px;
+  background: linear-gradient(180deg, var(--cyan), var(--gold), var(--border));
+}
+
+.timeline-item {
+  position: relative;
+  margin-bottom: 48px;
+  padding-left: 32px;
+}
+
+.timeline-dot {
+  position: absolute;
+  left: -38px;
+  top: 4px;
+  width: 14px; height: 14px;
+  border-radius: 50%;
+  border: 2px solid var(--border);
+  background: var(--bg);
+}
+
+.timeline-dot.done { background: var(--cyan); border-color: var(--cyan); box-shadow: 0 0 12px rgba(6,182,212,0.5); }
+.timeline-dot.live { background: #10b981; border-color: #10b981; box-shadow: 0 0 12px rgba(16,185,129,0.5); animation: blink 1.5s infinite; }
+.timeline-dot.soon { background: var(--gold); border-color: var(--gold); }
+
+.timeline-tag {
+  font-family: 'Space Mono', monospace;
+  font-size: 11px;
+  color: var(--muted);
+  letter-spacing: 2px;
+  margin-bottom: 8px;
+}
+
+.timeline-item h3 { font-size: 20px; font-weight: 700; margin-bottom: 8px; }
+.timeline-item p { font-size: 14px; color: var(--muted); line-height: 1.6; }
+
+.badge-done {
+  display: inline-block;
+  background: rgba(6,182,212,0.1);
+  color: var(--cyan);
+  border: 1px solid rgba(6,182,212,0.3);
+  border-radius: 100px;
+  padding: 2px 12px;
+  font-size: 11px;
+  font-family: 'Space Mono', monospace;
+  margin-left: 12px;
+}
+
+.badge-live {
+  display: inline-block;
+  background: rgba(16,185,129,0.1);
+  color: #10b981;
+  border: 1px solid rgba(16,185,129,0.3);
+  border-radius: 100px;
+  padding: 2px 12px;
+  font-size: 11px;
+  font-family: 'Space Mono', monospace;
+  margin-left: 12px;
+  animation: blink 2s infinite;
+}
+
+/* PRIVATE SALE */
+.private-sale {
+  padding: 120px 24px;
+  max-width: 700px;
+  margin: 0 auto;
+}
+
+.sale-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 24px;
+  padding: 48px;
+  position: relative;
+  overflow: hidden;
+}
+
+.sale-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--cyan), var(--gold));
+}
+
+.sale-title {
+  font-size: 32px;
+  font-weight: 800;
+  margin-bottom: 8px;
+}
+
+.sale-sub {
+  color: var(--muted);
+  margin-bottom: 40px;
+  font-size: 15px;
+}
+
+.sale-details {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-bottom: 32px;
+}
+
+.sale-detail {
+  background: rgba(255,255,255,0.03);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 16px 20px;
+}
+
+.sale-detail-label {
+  font-size: 11px;
+  color: var(--muted);
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  margin-bottom: 6px;
+}
+
+.sale-detail-val {
+  font-family: 'Space Mono', monospace;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--gold);
+}
+
+.progress-wrap {
+  margin-bottom: 32px;
+}
+
+.progress-label {
+  display: flex;
+  justify-content: space-between;
+  font-size: 13px;
+  color: var(--muted);
+  margin-bottom: 8px;
+  font-family: 'Space Mono', monospace;
+}
+
+.progress-bar {
+  height: 8px;
+  background: var(--border);
+  border-radius: 100px;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--cyan), var(--gold));
+  border-radius: 100px;
+  width: 0%;
+  transition: width 2s ease;
+}
+
+.sale-btn {
+  display: block;
+  width: 100%;
+  background: linear-gradient(135deg, var(--cyan), var(--gold));
+  color: #000;
+  padding: 18px;
+  border-radius: 12px;
+  font-weight: 800;
+  font-size: 16px;
+  text-align: center;
+  text-decoration: none;
+  transition: all 0.3s;
+  letter-spacing: 0.5px;
+}
+
+.sale-btn:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 20px 40px rgba(6,182,212,0.3);
+}
+
+/* FOOTER */
+footer {
+  border-top: 1px solid var(--border);
+  padding: 48px 24px;
+  text-align: center;
+  position: relative;
+  z-index: 1;
+}
+
+.footer-logo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin-bottom: 24px;
+  text-decoration: none;
+}
+
+.footer-links {
+  display: flex;
+  gap: 24px;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin-bottom: 24px;
+}
+
+.footer-links a {
+  color: var(--muted);
+  text-decoration: none;
+  font-size: 13px;
+  transition: color 0.3s;
+}
+
+.footer-links a:hover { color: var(--cyan); }
+
+.footer-copy {
+  font-size: 12px;
+  color: #333;
+  font-family: 'Space Mono', monospace;
+}
+
+.powered {
+  margin-top: 12px;
+  font-size: 11px;
+  color: #222;
+  font-family: 'Space Mono', monospace;
+}
+
+/* ANIMATIONS */
+@keyframes fadeInDown {
+  from { opacity: 0; transform: translateY(-20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(30px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.reveal {
+  opacity: 0;
+  transform: translateY(30px);
+  transition: all 0.8s ease;
+}
+
+.reveal.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* RESPONSIVE */
+@media (max-width: 768px) {
+  nav { padding: 16px 20px; }
+  .nav-links { display: none; }
+  .hamburger { display: flex; }
+
+  .token-grid { grid-template-columns: 1fr; }
+  .sale-details { grid-template-columns: 1fr; }
+  .sale-card { padding: 28px 20px; }
+
+  .stats-bar { flex-direction: column; }
+  .stat-item { border-right: none; border-bottom: 1px solid var(--border); }
+  .stat-item:last-child { border-bottom: none; }
+
+  .tier-table { font-size: 13px; }
+  .tier-table th, .tier-table td { padding: 12px 14px; }
+}
+</style>
+</head>
+<body>
+
+<canvas id="particles"></canvas>
+
+<!-- NAV -->
+<nav>
+  <a href="#" class="nav-logo">
+    <div class="nav-n">N</div>
+    <span class="nav-name">NODE</span>
+  </a>
+  <ul class="nav-links">
+    <li><a href="#how">How it works</a></li>
+    <li><a href="#tokenomics">Tokenomics</a></li>
+    <li><a href="#roadmap">Roadmap</a></li>
+    <li><a href="#sale">Private Sale</a></li>
+    <li><a href="https://farcaster.xyz/miniapps/o-T4Arisk0-t/node" class="nav-cta" target="_blank">Run Node</a></li>
+  </ul>
+  <div class="hamburger" onclick="toggleMenu()">
+    <span></span><span></span><span></span>
+  </div>
+</nav>
+
+<div class="mobile-menu" id="mobileMenu">
+  <a href="#how" onclick="toggleMenu()">How it works</a>
+  <a href="#tokenomics" onclick="toggleMenu()">Tokenomics</a>
+  <a href="#roadmap" onclick="toggleMenu()">Roadmap</a>
+  <a href="#sale" onclick="toggleMenu()">Private Sale</a>
+  <a href="https://farcaster.xyz/miniapps/o-T4Arisk0-t/node" target="_blank" style="color:var(--cyan)">Run Node →</a>
+</div>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-badge">
+    <span class="dot"></span>
+    EPOCH 2 LIVE — $NODE TGE COMING
+  </div>
+
+  <div class="hero-logo">
+    <div class="hero-ring"></div>
+    <div class="hero-ring"></div>
+    <div class="hero-ring"></div>
+    <div class="hero-logo-inner">N</div>
+  </div>
+
+  <h1>Run a node.<br><span class="accent">Earn</span> <span class="gold">$NODE.</span></h1>
+  <p class="hero-sub">The first node-running rewards app on Base and Farcaster. Run passively. Earn points. Convert to tokens at TGE.</p>
+
+  <div class="hero-btns">
+    <a href="https://farcaster.xyz/miniapps/o-T4Arisk0-t/node" class="btn-primary" target="_blank">Run Node →</a>
+    <a href="https://opensea.io/collection/nodegenesis" class="btn-secondary" target="_blank">Mint NFT</a>
+  </div>
+
+  <div class="stats-bar">
+    <div class="stat-item">
+      <span class="stat-val" id="stat-users">189</span>
+      <span class="stat-lbl">Node Runners</span>
+    </div>
+    <div class="stat-item">
+      <span class="stat-val">$85</span>
+      <span class="stat-lbl">USDC Volume</span>
+    </div>
+    <div class="stat-item">
+      <span class="stat-val">200</span>
+      <span class="stat-lbl">NFTs Minted</span>
+    </div>
+    <div class="stat-item">
+      <span class="stat-val">#88</span>
+      <span class="stat-lbl">Trending</span>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section class="how" id="how">
+  <span class="section-tag reveal">// HOW IT WORKS</span>
+  <h2 class="section-title reveal">Simple. Passive. <span style="color:var(--cyan)">Profitable.</span></h2>
+
+  <div class="steps">
+    <div class="step reveal">
+      <div class="step-num">01</div>
+      <span class="step-icon">🔗</span>
+      <h3>Join</h3>
+      <p>Open the app on Farcaster or Base App. Connect your wallet. You're in — no invite needed.</p>
+    </div>
+    <div class="step reveal">
+      <div class="step-num">02</div>
+      <span class="step-icon">⚡</span>
+      <h3>Run</h3>
+      <p>Your node starts automatically. It runs in the background earning points every 30 seconds.</p>
+    </div>
+    <div class="step reveal">
+      <div class="step-num">03</div>
+      <span class="step-icon">💰</span>
+      <h3>Earn</h3>
+      <p>Upgrade your tier for bigger multipliers. Invite others and earn USDC directly to your wallet.</p>
+    </div>
+    <div class="step reveal">
+      <div class="step-num">04</div>
+      <span class="step-icon">🚀</span>
+      <h3>Convert</h3>
+      <p>Points convert to $NODE tokens at TGE. The more you run the more you get.</p>
+    </div>
+  </div>
+
+  <div class="reveal" style="overflow-x:auto;">
+    <table class="tier-table">
+      <thead>
+        <tr>
+          <th>Tier</th>
+          <th>Price</th>
+          <th>Multiplier</th>
+          <th>Window</th>
+          <th>Invite Bonus</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><span class="tier-name">🥉 Bronze</span></td>
+          <td><span class="tier-price">Free</span></td>
+          <td><span class="tier-mult">2x</span></td>
+          <td>6 hours</td>
+          <td style="color:var(--muted)">—</td>
+        </tr>
+        <tr>
+          <td><span class="tier-name">🥈 Silver</span></td>
+          <td><span class="tier-price">$5 USDC</span></td>
+          <td><span class="tier-mult">5x</span></td>
+          <td>12 hours</td>
+          <td style="color:#10b981">$1 USDC</td>
+        </tr>
+        <tr>
+          <td><span class="tier-name">🥇 Gold</span></td>
+          <td><span class="tier-price">$15 USDC</span></td>
+          <td><span class="tier-mult">10x</span></td>
+          <td>24 hours</td>
+          <td style="color:#10b981">$2 USDC</td>
+        </tr>
+        <tr>
+          <td><span class="tier-name">💎 Diamond</span></td>
+          <td><span class="tier-price">$30 USDC</span></td>
+          <td><span class="tier-mult">30x</span></td>
+          <td>∞ Always on</td>
+          <td style="color:#10b981">$3 USDC</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- TOKENOMICS -->
+<section class="tokenomics" id="tokenomics">
+  <span class="section-tag reveal">// TOKENOMICS</span>
+  <h2 class="section-title reveal">$NODE <span style="color:var(--gold)">Distribution</span></h2>
+
+  <div class="supply-badge reveal">
+    <span class="supply-label">Total Supply</span>
+    <span class="supply-val">100,000,000,000 $NODE</span>
+  </div>
+
+  <div class="token-grid">
+    <div class="token-chart-wrap reveal">
+      <canvas id="tokenChart"></canvas>
+    </div>
+    <div class="token-legend reveal">
+      <div class="legend-item">
+        <div class="legend-dot" style="background:#06b6d4"></div>
+        <div>
+          <div class="legend-name">Node Runners / NFT / Staking</div>
+          <div class="legend-amt">30,000,000,000 $NODE</div>
+        </div>
+        <span class="legend-pct">30%</span>
+      </div>
+      <div class="legend-item">
+        <div class="legend-dot" style="background:#8b5cf6"></div>
+        <div>
+          <div class="legend-name">Liquidity</div>
+          <div class="legend-amt">20,000,000,000 $NODE</div>
+        </div>
+        <span class="legend-pct">20%</span>
+      </div>
+      <div class="legend-item">
+        <div class="legend-dot" style="background:#10b981"></div>
+        <div>
+          <div class="legend-name">Community Airdrop</div>
+          <div class="legend-amt">20,000,000,000 $NODE</div>
+        </div>
+        <span class="legend-pct">20%</span>
+      </div>
+      <div class="legend-item">
+        <div class="legend-dot" style="background:#ef4444"></div>
+        <div>
+          <div class="legend-name">Burn</div>
+          <div class="legend-amt">15,000,000,000 $NODE</div>
+        </div>
+        <span class="legend-pct">15%</span>
+      </div>
+      <div class="legend-item">
+        <div class="legend-dot" style="background:#f5a623"></div>
+        <div>
+          <div class="legend-name">Private Sale</div>
+          <div class="legend-amt">8,000,000,000 $NODE</div>
+        </div>
+        <span class="legend-pct">8%</span>
+      </div>
+      <div class="legend-item">
+        <div class="legend-dot" style="background:#64748b"></div>
+        <div>
+          <div class="legend-name">Treasury</div>
+          <div class="legend-amt">7,000,000,000 $NODE</div>
+        </div>
+        <span class="legend-pct">7%</span>
+      </div>
+      <div class="legend-item">
+        <div class="legend-dot" style="background:#334155"></div>
+        <div>
+          <div class="legend-name">Team (5yr vest)</div>
+          <div class="legend-amt">5,000,000,000 $NODE</div>
+        </div>
+        <span class="legend-pct">5%</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ROADMAP -->
+<section class="roadmap" id="roadmap">
+  <span class="section-tag reveal">// ROADMAP</span>
+  <h2 class="section-title reveal">The <span style="color:var(--cyan)">Path</span> to TGE</h2>
+
+  <div class="timeline reveal">
+    <div class="timeline-item">
+      <div class="timeline-dot done"></div>
+      <div class="timeline-tag">PHASE 1</div>
+      <h3>Epoch 1 <span class="badge-done">COMPLETE</span></h3>
+      <p>189 node runners. $85 USDC volume. Tier system, referrals, leaderboard, tasks all live.</p>
+    </div>
+    <div class="timeline-item">
+      <div class="timeline-dot done"></div>
+      <div class="timeline-tag">PHASE 2</div>
+      <h3>Node Genesis NFT <span class="badge-done">COMPLETE</span></h3>
+      <p>200 edition animated NFT collection minted on Base via OpenSea. NFT holders get boosted $NODE allocation.</p>
+    </div>
+    <div class="timeline-item">
+      <div class="timeline-dot live"></div>
+      <div class="timeline-tag">PHASE 3</div>
+      <h3>Epoch 2 <span class="badge-live">LIVE</span></h3>
+      <p>Final 7-day node running epoch before TGE. Airdrop registration open. Weekly $100 USDC leaderboard rewards.</p>
+    </div>
+    <div class="timeline-item">
+      <div class="timeline-dot soon"></div>
+      <div class="timeline-tag">PHASE 4</div>
+      <h3>Private Sale</h3>
+      <p>8 billion $NODE available. Early supporters get in before public launch at 0.000001 ETH per token.</p>
+    </div>
+    <div class="timeline-item">
+      <div class="timeline-dot"></div>
+      <div class="timeline-tag">PHASE 5</div>
+      <h3>$NODE TGE</h3>
+      <p>Token launches on Base via Clanker. Points convert to $NODE. Airdrop distributed. Liquidity added.</p>
+    </div>
+    <div class="timeline-item">
+      <div class="timeline-dot"></div>
+      <div class="timeline-tag">PHASE 6</div>
+      <h3>Staking & Games</h3>
+      <p>Stake $NODE to earn yield. PvP node raids. Dynamic emissions. Ecosystem expansion.</p>
+    </div>
+  </div>
+</section>
+
+<!-- PRIVATE SALE -->
+<section class="private-sale" id="sale">
+  <span class="section-tag reveal">// PRIVATE SALE</span>
+  <h2 class="section-title reveal">Get in <span style="color:var(--gold)">Early</span></h2>
+
+  <div class="sale-card reveal">
+    <h3 class="sale-title">$NODE Private Sale</h3>
+    <p class="sale-sub">8 billion tokens available before public launch. Limited allocation.</p>
+
+    <div class="sale-details">
+      <div class="sale-detail">
+        <div class="sale-detail-label">Price per $NODE</div>
+        <div class="sale-detail-val">0.000001 ETH</div>
+      </div>
+      <div class="sale-detail">
+        <div class="sale-detail-label">Total Allocation</div>
+        <div class="sale-detail-val">8B $NODE</div>
+      </div>
+      <div class="sale-detail">
+        <div class="sale-detail-label">Min Buy</div>
+        <div class="sale-detail-val">0.01 ETH</div>
+      </div>
+      <div class="sale-detail">
+        <div class="sale-detail-label">Max Buy</div>
+        <div class="sale-detail-val">0.5 ETH</div>
+      </div>
+    </div>
+
+    <div class="progress-wrap">
+      <div class="progress-label">
+        <span>Progress</span>
+        <span id="progress-pct">0%</span>
+      </div>
+      <div class="progress-bar">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+    </div>
+
+    <a href="https://farcaster.xyz/miniapps/o-T4Arisk0-t/node" class="sale-btn" target="_blank">
+      Join Private Sale →
+    </a>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <a href="#" class="footer-logo">
+    <div class="nav-n">N</div>
+    <span class="nav-name">NODE</span>
+  </a>
+  <div class="footer-links">
+    <a href="https://farcaster.xyz/miniapps/o-T4Arisk0-t/node" target="_blank">Mini App</a>
+    <a href="https://opensea.io/collection/nodegenesis" target="_blank">NFT Collection</a>
+    <a href="https://farcaster.xyz/n0de" target="_blank">Farcaster @n0de</a>
+  </div>
+  <p class="footer-copy">© 2025 Node. Built on Base.</p>
+  <p class="powered">Powered by Farcaster Studio</p>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+// PARTICLES
+const canvas = document.getElementById('particles');
+const ctx = canvas.getContext('2d');
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+
+window.addEventListener('resize', () => {
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+});
+
+const particles = [];
+for (let i = 0; i < 80; i++) {
+  particles.push({
+    x: Math.random() * canvas.width,
+    y: Math.random() * canvas.height,
+    vx: (Math.random() - 0.5) * 0.3,
+    vy: (Math.random() - 0.5) * 0.3,
+    size: Math.random() * 1.5 + 0.5,
+    color: Math.random() > 0.5 ? '#06b6d4' : '#f5a623',
+    alpha: Math.random() * 0.4 + 0.1
+  });
+}
+
+function animateParticles() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  particles.forEach(p => {
+    p.x += p.vx;
+    p.y += p.vy;
+    if (p.x < 0) p.x = canvas.width;
+    if (p.x > canvas.width) p.x = 0;
+    if (p.y < 0) p.y = canvas.height;
+    if (p.y > canvas.height) p.y = 0;
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+    ctx.fillStyle = p.color;
+    ctx.globalAlpha = p.alpha;
+    ctx.fill();
+  });
+  ctx.globalAlpha = 1;
+  requestAnimationFrame(animateParticles);
+}
+animateParticles();
+
+// MOBILE MENU
+function toggleMenu() {
+  document.getElementById('mobileMenu').classList.toggle('open');
+}
+
+// SCROLL REVEAL
+const reveals = document.querySelectorAll('.reveal');
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+}, { threshold: 0.1 });
+reveals.forEach(r => observer.observe(r));
+
+// TOKENOMICS CHART
+const tokenCtx = document.getElementById('tokenChart').getContext('2d');
+new Chart(tokenCtx, {
+  type: 'doughnut',
+  data: {
+    labels: ['Node/NFT/Staking', 'Liquidity', 'Airdrop', 'Burn', 'Private Sale', 'Treasury', 'Team'],
+    datasets: [{
+      data: [30, 20, 20, 15, 8, 7, 5],
+      backgroundColor: ['#06b6d4','#8b5cf6','#10b981','#ef4444','#f5a623','#64748b','#334155'],
+      borderColor: '#000',
+      borderWidth: 3,
+      hoverOffset: 8
+    }]
+  },
+  options: {
+    cutout: '65%',
+    plugins: { legend: { display: false } },
+    animation: { animateRotate: true, duration: 2000 }
+  }
+});
+
+// PROGRESS BAR ANIMATE
+setTimeout(() => {
+  document.getElementById('progressFill').style.width = '3%';
+  document.getElementById('progress-pct').textContent = '3%';
+}, 1000);
+</script>
+</body>
+</html>
